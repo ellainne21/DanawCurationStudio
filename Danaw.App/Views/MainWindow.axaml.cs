@@ -13,6 +13,28 @@ public partial class MainWindow : Window
         InitializeComponent();
     }
 
+    // Ask first; only sign out if the user confirms.
+    private async void SignOut_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel main) return;
+
+        try
+        {
+            var dialog = new ConfirmDialog(
+                "Sign out",
+                "Are you sure you want to sign out?",
+                "Sign out");
+
+            var confirmed = await dialog.ShowDialog<bool?>(this);
+            if (confirmed == true)
+                main.SignOutCommand.Execute(null);
+        }
+        catch (Exception ex)
+        {
+            main.StatusMessage = $"Could not sign out: {ex.Message}";
+        }
+    }
+
     private async void NewItem_Click(object? sender, RoutedEventArgs e)
         => await OpenEditorAsync(forSelected: false);
 

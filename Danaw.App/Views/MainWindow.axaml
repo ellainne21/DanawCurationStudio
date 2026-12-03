@@ -135,7 +135,8 @@
 										   FontSize="12" Opacity="0.6" />
 							</StackPanel>
 						</StackPanel>
-						<Button Classes="signout" Content="Sign out" Command="{Binding SignOutCommand}" />
+						<!-- Asks for confirmation before signing out -->
+						<Button Classes="signout" Content="Sign out" Click="SignOut_Click" />
 					</StackPanel>
 				</Border>
 
@@ -172,10 +173,10 @@
 		<!-- ============ MAIN AREA ============ -->
 		<DockPanel Grid.Column="1" Margin="32,26,32,14">
 
-			<!-- Footer: status message -->
+			<!-- Footer: where the data is stored -->
 			<TextBlock DockPanel.Dock="Bottom" Margin="0,12,0,0"
-					   TextWrapping="Wrap" FontSize="12" Foreground="#6B5D54"
-					   Text="{Binding StatusMessage}" />
+					   TextWrapping="Wrap" FontSize="11" Foreground="#9A8C82"
+					   Text="{Binding DatabaseInfo}" />
 
 			<!-- Page header: title on the left, role-based actions on the right -->
 			<Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
@@ -185,15 +186,17 @@
 				</StackPanel>
 
 				<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-					<!-- Researcher tools -->
+					<!-- Researcher tools: Edit is enabled only for an item the researcher may edit -->
 					<Button Classes="secondary" Content="Edit selected" Click="EditItem_Click"
-							IsVisible="{Binding IsResearcher}" />
+							IsVisible="{Binding IsResearcher}"
+							IsEnabled="{Binding CanEditSelected}" />
 					<Button Classes="primary" Content="+ New Content Item" Click="NewItem_Click"
 							IsVisible="{Binding IsResearcher}" />
 
 					<!-- Validator tool -->
 					<Button Classes="success" Content="Review selected" Click="ReviewItem_Click"
-							IsVisible="{Binding IsValidator}" />
+							IsVisible="{Binding IsValidator}"
+							IsEnabled="{Binding CanReviewSelected}" />
 
 					<Button Classes="secondary" Content="Add sample items (debug)"
 							Command="{Binding AddSampleItemsCommand}"
@@ -201,8 +204,20 @@
 				</StackPanel>
 			</Grid>
 
+			<!-- Visible message banner for errors and refusals -->
+			<Border DockPanel.Dock="Top" IsVisible="{Binding HasMessage}"
+					Background="#FFF4DC" BorderBrush="#D9A441" BorderThickness="1"
+					CornerRadius="6" Padding="12,9" Margin="0,16,0,0">
+				<TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Foreground="#2B1F1B" />
+			</Border>
+
+			<!-- Tells the user why a button is greyed out -->
+			<TextBlock DockPanel.Dock="Top" Text="{Binding SelectionHint}"
+					   FontSize="12" FontStyle="Italic" Foreground="#6B5D54"
+					   TextWrapping="Wrap" Margin="2,14,0,0" />
+
 			<!-- Toolbar and the list. Their DataContext is MainViewModel.Queue. -->
-			<Grid RowDefinitions="Auto,*" Margin="0,22,0,0"
+			<Grid RowDefinitions="Auto,*" Margin="0,10,0,0"
 				  DataContext="{Binding Queue}" x:DataType="vm:ContentQueueViewModel">
 
 				<StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10">

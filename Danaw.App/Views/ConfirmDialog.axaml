@@ -1,0 +1,53 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Danaw.App.Views.ConfirmDialog"
+        Title="Confirm"
+        RequestedThemeVariant="Light"
+        Background="#F6F1EC"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        ShowInTaskbar="False"
+        SizeToContent="Height"
+        Width="420">
+
+  <Window.Styles>
+    <Style Selector="Button.confirm">
+      <Setter Property="Background" Value="#B85042" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding" Value="18,9" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.confirm:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#9E4237" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style Selector="Button.cancel">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="Foreground" Value="#2B1F1B" />
+      <Setter Property="Padding" Value="18,9" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="BorderBrush" Value="#D9CFC6" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.cancel:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#F3EBE3" />
+      <Setter Property="BorderBrush" Value="#C9BDB2" />
+      <Setter Property="Foreground" Value="#2B1F1B" />
+    </Style>
+  </Window.Styles>
+
+  <StackPanel Margin="28" Spacing="8">
+    <TextBlock x:Name="HeadingText" Text="Confirm" FontSize="20" FontWeight="Bold"
+               Foreground="#2B1F1B" />
+    <TextBlock x:Name="MessageText" Text="Are you sure?" TextWrapping="Wrap"
+               Foreground="#6B5D54" Margin="0,0,0,18" />
+
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+      <Button Classes="cancel" Content="Cancel" Click="Cancel_Click" />
+      <Button x:Name="ConfirmButton" Classes="confirm" Content="Confirm" Click="Confirm_Click" />
+    </StackPanel>
+  </StackPanel>
+</Window>

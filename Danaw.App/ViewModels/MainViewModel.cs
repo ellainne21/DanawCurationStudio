@@ -1,5 +1,5 @@
-
 using System;
+using System.ComponentModel;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -19,7 +19,11 @@ public partial class MainViewModel : ViewModelBase
         _scopes = scopes;
         CurrentUser = user;
         Queue = new ContentQueueViewModel(scopes, user.Role);
-        StatusMessage = $"Database: {Startup.DatabasePath}";
+        DatabaseInfo = $"Database: {Startup.DatabasePath}";
+
+        // Keep the buttons and the hint line in step with the selected row.
+        Queue.PropertyChanged += OnQueueChanged;
+        UpdateSelection();
     }
 
     // The app listens to this and returns to the sign-in window.
@@ -43,7 +47,19 @@ public partial class MainViewModel : ViewModelBase
         ? "Verify sources and record validation decisions."
         : "Create, edit and submit content items with verified sources.";
 
-    [ObservableProperty] private string _statusMessage = string.Empty;
+    public string DatabaseInfo { get; }
+
+    // A visible message (errors and refusals). Empty means "nothing to show".
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMessage))]
+    private string _statusMessage = string.Empty;
+
+    public bool HasMessage => !string.IsNullOrEmpty(StatusMessage);
+
+    // Whether the action buttons can work for the currently selected row, and why not.
+    [ObservableProperty] private bool _canEditSelected;
+    [ObservableProperty] private bool _canReviewSelected;
+    [ObservableProperty] private string _selectionHint = string.Empty;
 
     // The sample-data button is shown only in Debug builds, never in the published app.
 #if DEBUG
@@ -53,6 +69,52 @@ public partial class MainViewModel : ViewModelBase
 #endif
 
     public Task InitializeAsync() => Queue.RefreshAsync();
+
+    private void OnQueueChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ContentQueueViewModel.SelectedItem))
+            UpdateSelection();
+    }
+
+    private void UpdateSelection()
+    {
+        var row = Queue.SelectedItem;
+        if (row is not null) StatusMessage = string.Empty; // a new selection clears an old message
+
+        if (IsResearcher)
+        {
+            CanReviewSelected = false;
+
+            if (row is null)
+            {
+                CanEditSelected = false;
+                SelectionHint = "Select one of your Draft or Needs Revision items to edit it, or click + New Content Item.";
+            }
+            else if (row.CreatedById != CurrentUser.ReviewerId)
+            {
+                CanEditSelected = false;
+                SelectionHint = $"'{row.Title}' was created by {row.CreatedBy}. You can only edit items that you created.";
+            }
+            else if (row.Status is not (ContentStatus.Draft or ContentStatus.NeedsRevision))
+            {
+                CanEditSelected = false;
+                SelectionHint = $"'{row.Title}' is {row.StatusText} and can no longer be edited. Only Draft or Needs Revision items can be edited.";
+            }
+            else
+            {
+                CanEditSelected = true;
+                SelectionHint = $"Ready to edit '{row.Title}'.";
+            }
+        }
+        else
+        {
+            CanEditSelected = false;
+            CanReviewSelected = row is not null && row.Status != ContentStatus.Draft;
+            SelectionHint = row is null
+                ? "Select an item in the list to review it."
+                : $"Ready to review '{row.Title}'.";
+        }
+    }
 
     [RelayCommand]
     private void SignOut() => SignOutRequested?.Invoke();
