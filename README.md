@@ -2,8 +2,8 @@
 
 A Windows desktop application for curating and validating cultural-heritage content (Meranaw, Iranun and Maguindanaon) before it is published to the DANAW mobile app. Researchers submit content items with source citations; a BCPCH validator verifies the sources and records a decision.
 
-**Authors:** Balindong, S. H. - Balofinos, F. S. - Cabasag, E. G.
-**Course:** ITSD81 Final Project
+**Authors:** Cabasag, Ellainne G. (2023304057) - Balofinos, Floramay S. (2024302506)
+**Course:** ITSD81 Final Project (Section BSIT 3D)
 **Repository:** https://github.com/ellainne21/DanawCurationStudio (private)
 
 ## What it does
